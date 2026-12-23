@@ -174,7 +174,7 @@ memoryV2.prune('u123');
 ## 2026-12-23 变更
 
 - **桶扩容翻倍**：entity 75 → 150、event 120 → 240、concept 90 → 180；coreCap 20 → 40；coldCap 450 → 900（CONFIG 注释里写明原值）。
-- **condense 数据游标**：stats 新增 condensedThrough（已提炼到哪条消息的 ts）。原来 lastCondenseAt 同时当时钟和数据游标、结束时设成 now，而取数据用的是 slice(-80)（取尾巴）→ 积压超过 80 条时中间那段永远被跳过。现在数据按 	s > condensedThrough 取、slice(0, 80) 从头取一批；配套的调度（有积压就继续、压缩前先提炼）在 bridge 的 index.js 里，不在本仓库。
+- **condense 数据游标**：调度部分的源码摘录见 src/condense-scheduler.js。stats 新增 condensedThrough（已提炼到哪条消息的 ts）。原来 lastCondenseAt 同时当时钟和数据游标、结束时设成 now，而取数据用的是 slice(-80)（取尾巴）→ 积压超过 80 条时中间那段永远被跳过。现在数据按 	s > condensedThrough 取、slice(0, 80) 从头取一批；配套的调度（有积压就继续、压缩前先提炼）在 bridge 的 index.js 里，不在本仓库。
 
 ## 已知局限
 
