@@ -11,9 +11,10 @@ const V2_FILE = path.join(STORE_DIR, 'memory-v2.json');
 
 // ---- 可配置参数 ----
 const CONFIG = {
-  caps: { entity: 75, event: 120, concept: 90 },
-  coreCap: 20,
-  coldCap: 450,
+  // 2026-12-23：桶扩容翻倍（原 75/120/90、core 20、cold 450）
+  caps: { entity: 150, event: 240, concept: 180 },
+  coreCap: 40,
+  coldCap: 900,
   broad: { minDegree: 5, ratio: 0.15, minFreq: 0.2, weightThreshold: 70 }, // 70 补偿 recency ×1.3
   userEntities: ['管理员', '博麗', '博麗ユキ'],
   cold: { maxAgeDays: 60, minWeight: 20 },
@@ -47,7 +48,7 @@ function ensure(key) {
   if (!st.taboo) st.taboo = [];
   if (!st.meta) st.meta = { broadEntities: [], entityStats: {}, lastRecheck: 0, entityAliases: {} };
   if (!st.meta.entityAliases) st.meta.entityAliases = {};
-  if (!st.stats) st.stats = { createdAt: now(), lastPrune: 0, lastCondenseAt: 0, condensedLen: 0 };
+  if (!st.stats) st.stats = { createdAt: now(), lastPrune: 0, lastCondenseAt: 0, condensedLen: 0, condensedThrough: 0 };
   return st;
 }
 
@@ -137,7 +138,7 @@ function add(key, entries, opts = {}) {
       createdAt: opts.createdAt || now(),
       ...(e.event_date ? { eventDate: Date.parse(String(e.event_date).replace(/\//g, '-')) || undefined } : {}),
       source: opts.source || 'auto',
-      // turn：这条记忆对应原文第几轮（跨会话单调递增）。同一天多条靠它定先后（2026-11-22）
+      // turn：这条记忆对应原文第几轮（跨会话单调递增）。同一天多条靠它定先后（2026-11-22，见 01493427）
       turn: typeof e.turn === 'number' ? e.turn : (opts.turn != null ? opts.turn : null),
       inCore: false,
       protectedUntil: null,
